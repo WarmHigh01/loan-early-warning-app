@@ -61,3 +61,7 @@ python app.py
 Then open http://127.0.0.1:5000. Run the tests with `python -m pytest` and the backtest with `python backtest.py`.
 
 `berka_loan.csv` is the loan table of the Berka dataset. `loan_features.csv` comes from `export_features.sql`, run against the database built in my [sql-practise](https://github.com/WarmHigh01/sql-practise) project.
+
+## What it looks like
+
+![The review list: flagged loans ranked by risk, with reasons](review_list.png)
