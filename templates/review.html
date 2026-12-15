@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Loan early-warning review list</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 2rem; color: #222; }
+    h1 { margin-bottom: 0.25rem; }
+    .sub { color: #555; margin-top: 0; }
+    table { border-collapse: collapse; width: 100%; margin-top: 1rem; }
+    th, td { border-bottom: 1px solid #ddd; padding: 0.5rem; text-align: left; vertical-align: top; }
+    th { background: #f3f3f3; }
+    .score { font-weight: bold; }
+    .high { color: #b00020; }
+    .tag { font-size: 0.8rem; padding: 0.1rem 0.4rem; border-radius: 4px; background: #eee; }
+    .debt { background: #fde7e9; }
+    .done { background: #e3f4e5; }
+    ul { margin: 0; padding-left: 1.1rem; }
+  </style>
+</head>
+<body>
+  <h1>Loan early-warning review list</h1>
+  <p class="sub">Scores from {{ score_date }}. {{ rows|length }} loans flagged, highest risk first. Portfolio demo on a public bank dataset.</p>
+
+  {% if rows %}
+  <table>
+    <tr>
+      <th>Rank</th><th>Loan</th><th>Status</th><th>Amount</th>
+      <th>Months</th><th>Score</th><th>Why it was flagged</th><th>Review</th>
+    </tr>
+    {% for row in rows %}
+    <tr>
+      <td>{{ loop.index }}</td>
+      <td>{{ row.loan_id }}</td>
+      <td>
+        {% if row.status == "D" %}
+          <span class="tag debt">D: already in debt</span>
+        {% else %}
+          <span class="tag">C: running</span>
+        {% endif %}
+      </td>
+      <td>{{ "{:,.0f}".format(row.amount) }}</td>
+      <td>{{ row.duration_months }}</td>
+      <td class="score {% if row.score >= 80 %}high{% endif %}">{{ row.score|int }}</td>
+      <td>
+        <ul>
+          {% for reason in row.reasons.split("; ") %}
+          <li>{{ reason }}</li>
+          {% endfor %}
+        </ul>
+      </td>
+      <td>
+        {% if row.review_status == "reviewed" %}
+          <span class="tag done">Reviewed</span><br>
+        {% endif %}
+        <a href="{{ url_for('flag_detail', flag_id=row.flag_id) }}">Review</a>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p>No flagged loans yet. Run <code>python scoring.py</code> first.</p>
+  {% endif %}
+</body>
+</html>

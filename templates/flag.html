@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Loan {{ flag.loan_id }} review</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 2rem; color: #222; max-width: 800px; }
+    .sub { color: #555; margin-top: 0; }
+    table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
+    th, td { border-bottom: 1px solid #ddd; padding: 0.5rem; text-align: left; vertical-align: top; }
+    th { background: #f3f3f3; }
+    label { display: block; margin-top: 0.75rem; font-weight: bold; }
+    input, select, textarea { width: 100%; padding: 0.4rem; margin-top: 0.25rem; font-size: 1rem; }
+    button { margin-top: 1rem; padding: 0.5rem 1.2rem; font-size: 1rem; }
+    .error { color: #b00020; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <p><a href="{{ url_for('review_list') }}">&larr; Back to the review list</a></p>
+  <h1>Loan {{ flag.loan_id }}</h1>
+  <p class="sub">Flagged on {{ flag.flagged_on }} | Loan status: {{ flag.status }} | Review: {{ flag.review_status }}</p>
+
+  <table>
+    <tr><th>Amount</th><td>{{ "{:,.0f}".format(flag.amount) }}</td></tr>
+    <tr><th>Duration</th><td>{{ flag.duration_months }} months</td></tr>
+    <tr><th>Monthly payment</th><td>{{ "{:,.0f}".format(flag.monthly_payment) }}</td></tr>
+    <tr><th>Risk score</th><td>{{ flag.score|int }} out of 100</td></tr>
+  </table>
+
+  <h2>Why it was flagged</h2>
+  <ul>
+    {% for reason in flag.reasons.split("; ") %}
+    <li>{{ reason }}</li>
+    {% endfor %}
+  </ul>
+
+  <h2>Record a decision</h2>
+  {% if error %}<p class="error">{{ error }}</p>{% endif %}
+  <form method="post">
+    <label>Your name
+      <input name="analyst" type="text">
+    </label>
+    <label>Action
+      <select name="action">
+        <option value="">Choose an action</option>
+        {% for a in actions %}
+        <option>{{ a }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Notes
+      <textarea name="notes" rows="3"></textarea>
+    </label>
+    <button type="submit">Save decision</button>
+  </form>
+
+  <h2>History</h2>
+  {% if decisions %}
+  <table>
+    <tr><th>Date</th><th>Analyst</th><th>Action</th><th>Notes</th></tr>
+    {% for d in decisions %}
+    <tr>
+      <td>{{ d.decided_on }}</td>
+      <td>{{ d.decided_by }}</td>
+      <td>{{ d.action }}</td>
+      <td>{{ d.notes }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p>No decisions recorded yet.</p>
+  {% endif %}
+</body>
+</html>
